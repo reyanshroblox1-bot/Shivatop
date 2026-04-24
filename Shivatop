@@ -1,0 +1,197 @@
+-- ╔══════════════════════════════════════╗
+-- ║        RGB KEY SYSTEM GUI            ║
+-- ║     Paste in a LocalScript           ║
+-- ╚══════════════════════════════════════╝
+
+local VALID_KEY = "MYKEY123" -- 🔑 Change this to your key
+
+-- Services
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local player = Players.LocalPlayer
+local playerGui = player:WaitForChild("PlayerGui")
+
+-- SCREENGUI
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "KeySystem"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = playerGui
+
+-- Blur background
+local blur = Instance.new("BlurEffect")
+blur.Size = 16
+blur.Parent = game:GetService("Lighting")
+
+-- RGB BORDER FRAME
+local RGBFrame = Instance.new("Frame")
+RGBFrame.Name = "RGBBorder"
+RGBFrame.Size = UDim2.new(0, 326, 0, 232)
+RGBFrame.Position = UDim2.new(0.5, -163, 0.5, -116)
+RGBFrame.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+RGBFrame.BorderSizePixel = 0
+RGBFrame.Parent = ScreenGui
+
+local rgbCorner = Instance.new("UICorner")
+rgbCorner.CornerRadius = UDim.new(0, 22)
+rgbCorner.Parent = RGBFrame
+
+-- MAIN PANEL
+local Panel = Instance.new("Frame")
+Panel.Name = "Panel"
+Panel.Size = UDim2.new(1, -6, 1, -6)
+Panel.Position = UDim2.new(0, 3, 0, 3)
+Panel.BackgroundColor3 = Color3.fromRGB(160, 0, 10)
+Panel.BorderSizePixel = 0
+Panel.Parent = RGBFrame
+
+local panelCorner = Instance.new("UICorner")
+panelCorner.CornerRadius = UDim.new(0, 20)
+panelCorner.Parent = Panel
+
+local panelGrad = Instance.new("UIGradient")
+panelGrad.Color = ColorSequence.new({
+    ColorSequenceKeypoint.new(0, Color3.fromRGB(180, 0, 12)),
+    ColorSequenceKeypoint.new(1, Color3.fromRGB(60, 0, 4)),
+})
+panelGrad.Rotation = 135
+panelGrad.Parent = Panel
+
+-- TITLE
+local TitleFrame = Instance.new("Frame")
+TitleFrame.Size = UDim2.new(1, 0, 0, 50)
+TitleFrame.Position = UDim2.new(0, 0, 0, 10)
+TitleFrame.BackgroundTransparency = 1
+TitleFrame.Parent = Panel
+
+local LockLabel = Instance.new("TextLabel")
+LockLabel.Size = UDim2.new(0, 36, 0, 36)
+LockLabel.Position = UDim2.new(0.5, -90, 0.5, -18)
+LockLabel.BackgroundTransparency = 1
+LockLabel.Text = "🔒"
+LockLabel.TextSize = 26
+LockLabel.Parent = TitleFrame
+
+local TitleLabel = Instance.new("TextLabel")
+TitleLabel.Size = UDim2.new(0, 160, 0, 36)
+TitleLabel.Position = UDim2.new(0.5, -56, 0.5, -18)
+TitleLabel.BackgroundTransparency = 1
+TitleLabel.Text = "ENTER KEY"
+TitleLabel.TextColor3 = Color3.fromRGB(255, 255, 255)
+TitleLabel.TextSize = 24
+TitleLabel.Font = Enum.Font.GothamBold
+TitleLabel.TextXAlignment = Enum.TextXAlignment.Left
+TitleLabel.Parent = TitleFrame
+
+-- Pulse lock icon
+task.spawn(function()
+    while true do
+        TweenService:Create(LockLabel, TweenInfo.new(0.9), {TextTransparency = 0}):Play()
+        task.wait(0.9)
+        TweenService:Create(LockLabel, TweenInfo.new(0.9), {TextTransparency = 0.4}):Play()
+        task.wait(0.9)
+    end
+end)
+
+-- TEXTBOX
+local TextboxBG = Instance.new("Frame")
+TextboxBG.Size = UDim2.new(0.85, 0, 0, 38)
+TextboxBG.Position = UDim2.new(0.075, 0, 0, 72)
+TextboxBG.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
+TextboxBG.BackgroundTransparency = 0.82
+TextboxBG.BorderSizePixel = 0
+TextboxBG.Parent = Panel
+
+local tbCorner = Instance.new("UICorner")
+tbCorner.CornerRadius = UDim.new(0, 10)
+tbCorner.Parent = TextboxBG
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Size = UDim2.new(1, -16, 1, 0)
+KeyInput.Position = UDim2.new(0, 8, 0, 0)
+KeyInput.BackgroundTransparency = 1
+KeyInput.PlaceholderText = "Enter your key..."
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.Font = Enum.Font.GothamBold
+KeyInput.TextSize = 15
+KeyInput.Parent = TextboxBG
+
+-- ENTER BUTTON
+local EnterBtn = Instance.new("TextButton")
+EnterBtn.Size = UDim2.new(0.85, 0, 0, 42)
+EnterBtn.Position = UDim2.new(0.075, 0, 0, 124)
+EnterBtn.BackgroundColor3 = Color3.fromRGB(26, 144, 232)
+EnterBtn.Text = "ENTER"
+EnterBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+EnterBtn.Font = Enum.Font.GothamBold
+EnterBtn.TextSize = 20
+EnterBtn.Parent = Panel
+
+local btnCorner = Instance.new("UICorner")
+btnCorner.CornerRadius = UDim.new(0, 10)
+btnCorner.Parent = EnterBtn
+
+-- STATUS
+local StatusLabel = Instance.new("TextLabel")
+StatusLabel.Size = UDim2.new(0.85, 0, 0, 24)
+StatusLabel.Position = UDim2.new(0.075, 0, 0, 172)
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Text = ""
+StatusLabel.TextSize = 13
+StatusLabel.Font = Enum.Font.GothamBold
+StatusLabel.Parent = Panel
+
+-- STATUS FUNCTION
+local function showStatus(msg, success)
+    StatusLabel.Text = msg
+    StatusLabel.TextColor3 = success and Color3.fromRGB(100,255,100) or Color3.fromRGB(255,100,100)
+    task.delay(3, function()
+        StatusLabel.Text = ""
+    end)
+end
+
+-- KEY CHECK
+local function checkKey()
+    if KeyInput.Text == "" then
+        showStatus("⚠️ Enter key!", false)
+    elseif KeyInput.Text == VALID_KEY then
+        showStatus("✅ Access Granted!", true)
+
+        task.delay(1.5, function()
+            blur:Destroy()
+            ScreenGui:Destroy()
+
+            -- ✅ YOUR SCRIPT ADDED HERE
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/reyanshroblox1-bot/Shivaspam1/refs/heads/main/Shivaspam1"))()
+        end)
+    else
+        showStatus("❌ Wrong Key!", false)
+    end
+end
+
+EnterBtn.MouseButton1Click:Connect(checkKey)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+    if not gp and input.KeyCode == Enum.KeyCode.Return then
+        checkKey()
+    end
+end)
+
+-- RGB EFFECT
+local hue = 0
+RunService.Heartbeat:Connect(function(dt)
+    hue = (hue + dt * 0.3) % 1
+    RGBFrame.BackgroundColor3 = Color3.fromHSV(hue,1,1)
+end)
+
+-- OPEN ANIMATION
+RGBFrame.Size = UDim2.new(0,0,0,0)
+RGBFrame.Position = UDim2.new(0.5,0,0.5,0)
+
+TweenService:Create(RGBFrame, TweenInfo.new(0.4, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
+    Size = UDim2.new(0,326,0,232),
+    Position = UDim2.new(0.5,-163,0.5,-116)
+}):Play()
